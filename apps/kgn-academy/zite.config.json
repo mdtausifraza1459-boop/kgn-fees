@@ -1,0 +1,15 @@
+{
+  "id": "35m2zqjbfy",
+  "accessMode": "external",
+  "envVars": {
+    "ZITE_ADMIN_PASSWORD": {
+      "description": "Admin login password for the KGN Academy portal"
+    }
+  },
+  "seoSettings": {
+    "title": "KGN Academy",
+    "description": "admission form and billing",
+    "thumbnailUrl": "https://images.fillout.com/orgid-902922/flowpublicid-35m2zqjbfy/widgetid-default/o8NtTZDtGnvxJgBhCZTE4K/1000070230-(1).jpg",
+    "faviconUrl": "https://images.fillout.com/orgid-902922/flowpublicid-35m2zqjbfy/widgetid-default/gRJ5mnVM7qB6faoAJ4c3RX/1000070230-(1).jpg"
+  }
+}

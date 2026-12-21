@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Auto-restored theme variables */
+    --shadow-x: 0px;
+    --shadow-y: 1px;
+    --shadow-blur: 4px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.2;
+    --shadow-color: #000000;
+    --shadow-2xs: var(--shadow-x) var(--shadow-y) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-sm: var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 1.5) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-md: calc(var(--shadow-x) * 2) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 3) calc(var(--shadow-spread) - 1px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-lg: calc(var(--shadow-x) * 4) calc(var(--shadow-y) * 4) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 3px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-xl: calc(var(--shadow-x) * 6) calc(var(--shadow-y) * 6) calc(var(--shadow-blur) * 7) calc(var(--shadow-spread) - 5px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+    --shadow-2xl: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(max(0px, var(--shadow-blur) * 9 - 8px)) calc(var(--shadow-spread) - 12px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 250%), transparent);
+    --shadow: var(--shadow-md);
+
+    --background: 214 33% 97%;
+    --foreground: 220 55% 14%;
+    --muted: 214 30% 93%;
+    --muted-foreground: 218 16% 42%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 55% 14%;
+    --border: 214 26% 86%;
+    --input: 214 26% 84%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 55% 14%;
+    --primary: 219 64% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 40% 94%;
+    --secondary-foreground: 219 64% 22%;
+    --accent: 148 58% 34%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 219 64% 40%;
+    --radius: 0.65rem;
+    --sidebar-background: 220 62% 16%;
+    --sidebar-foreground: 214 40% 88%;
+    --sidebar-primary: 148 58% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 50% 23%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 220 45% 24%;
+    --sidebar-ring: 148 58% 40%;
+    --chart-1: 219 64% 32%;
+    --chart-2: 148 58% 36%;
+    --chart-3: 38 90% 50%;
+    --chart-4: 199 70% 45%;
+    --chart-5: 0 65% 50%;
+    --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', sans-serif;
+    --font-mono: 'Courier New', monospace;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
+    --muted: 223 47% 11%;
+    --muted-foreground: 215.4 16.3% 56.9%;
+    --accent: 148 50% 30%;
+    --accent-foreground: 210 40% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 215 20.2% 65.1%;
+    --border: 216 34% 17%;
+    --input: 216 34% 17%;
+    --card: 224 71% 4%;
+    --card-foreground: 213 31% 91%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 1.2%;
+    --secondary: 222.2 47.4% 11.2%;
+    --secondary-foreground: 210 40% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --ring: 216 34% 17%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+}
+
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+
+.watercolor-bg {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, hsl(219 70% 55% / 0.30), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 25%, hsl(148 55% 45% / 0.28), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 70% 85%, hsl(219 64% 30% / 0.24), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 20% 85%, hsl(0 60% 55% / 0.12), transparent 70%),
+    hsl(40 40% 98%);
+}
+.watercolor-logo { filter: blur(2px) saturate(0.85); mix-blend-mode: multiply; }
+
+.print-only { display: none; }
+
+@media print {
+  /* margin 0 removes the browser's URL/title/date header & footer */
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  body { padding: 12mm !important; }
+  /* Hide everything outside the app (platform badges, overlays) */
+  body > *:not(#root) { display: none !important; }
+  a[href*="zite"], [class*="zite-badge"], [id*="zite-badge"] { display: none !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+  .print-main { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
+  table { page-break-inside: auto; font-size: 11px; }
+  tr { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .overflow-x-auto, .overflow-auto { overflow: visible !important; }
+  .break-before-page { break-before: page; }
+
+  /* A5 portrait: Monthly Fee Bills and Payment Receipts */
+  body:has(.a5-doc) { padding: 0 !important; }
+  .a5-doc { page: a5doc; padding: 8mm !important; font-size: 10px !important; line-height: 1.35; width: 100% !important; max-width: none !important; overflow: visible !important; }
+  .a5-doc * { max-width: 100%; overflow-wrap: anywhere; }
+  .a5-doc .text-sm, .a5-doc .text-xs { font-size: 10px !important; }
+  .a5-doc .text-2xl { font-size: 15px !important; }
+  .a5-doc img { width: 48px !important; height: 48px !important; }
+  .a5-doc table { font-size: 9.5px !important; width: 100% !important; }
+  .a5-doc th, .a5-doc td { padding: 3px 4px !important; }
+  .a5-doc .max-w-xs { max-width: 62% !important; }
+  .a5-doc .mt-16 { margin-top: 28px !important; }
+  .a5-doc .mb-4 { margin-bottom: 8px !important; }
+  .a5-doc .gap-4 { gap: 8px !important; }
+  .letterhead-row { flex-direction: row !important; align-items: center !important; }
+  .letterhead-badge { align-self: center !important; }
+  .doc-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .doc-meta-right { text-align: right !important; }
+}
+@page a5doc { size: A5 portrait; margin: 0; }

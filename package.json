@@ -1,0 +1,15 @@
+{
+  "name": "kgn-academy-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/kgn-academy",
+    "build": "npm run build --workspace=apps/kgn-academy",
+    "preview": "npm run preview --workspace=apps/kgn-academy",
+    "lint": "npm run lint --workspace=apps/kgn-academy"
+  }
+}

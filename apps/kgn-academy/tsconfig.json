@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@app": ["./src/App.tsx"],
+      "@project/components/*": ["./src/shims/components/*"],
+      "zitejs/db": ["./src/shims/zite-db.ts"],
+      "zitejs/api": ["./src/shims/zite-api.ts"],
+      "zitejs/auth": ["./src/shims/zite-auth.tsx"],
+      "zitejs/backend": ["./src/shims/zite-backend.ts"]
+    },
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  }
+}
