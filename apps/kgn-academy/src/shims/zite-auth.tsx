@@ -62,11 +62,27 @@ export async function loginWithPassword(email: string, password: string): Promis
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ email: email.trim(), password }),
     });
-    const data = (await res.json().catch(() => ({}))) as { user?: AuthUser; userFacingMessage?: string };
+    const rawText = await res.text();
+    let data: { user?: AuthUser; userFacingMessage?: string } = {};
+    try {
+      data = rawText ? (JSON.parse(rawText) as { user?: AuthUser; userFacingMessage?: string }) : {};
+    } catch {
+      return {
+        ok: false,
+        error:
+          res.status === 404
+            ? 'Login backend API (/api/auth/login) is not running on this host. Please deploy the Express backend with ADMIN_PASSWORD configured.'
+            : 'Server returned an unexpected response while signing in. Please try again.',
+      };
+    }
     if (!res.ok || !data?.user?.email) {
       return {
         ok: false,
-        error: data?.userFacingMessage || 'Invalid email or password.',
+        error:
+          data?.userFacingMessage ||
+          (res.status === 404
+            ? 'Login backend API (/api/auth/login) is not running on this host.'
+            : 'Invalid email or password.'),
       };
     }
     notify(data.user);
