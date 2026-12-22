@@ -99,7 +99,7 @@ function LoginPage() {
               id="login-email"
               type="email"
               autoComplete="username"
-              placeholder={status?.primaryAdminEmail || 'mdtausifraza1459@gmail.com'}
+              placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={busy}
