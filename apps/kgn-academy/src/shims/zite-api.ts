@@ -1,93 +1,323 @@
-import type { z } from 'zod';
-import { getCurrentUser } from './zite-auth';
-import { ZiteError, type EndpointDefinition } from './zite-backend';
+import { ZiteError } from './zite-backend';
+import type {
+  CancelBillOutputType,
+  CollectionReportOutputType,
+  DeleteStudentOutputType,
+  FeeDashboardOutputType,
+  GenerateBillOutputType,
+  GenerateClassBillsOutputType,
+  GetBillOutputType,
+  GetFeeSettingsOutputType,
+  GetLedgerOutputType,
+  GetMeOutputType,
+  GetOptionsOutputType,
+  ListBillsOutputType,
+  ListExternalFeesOutputType,
+  ListPaymentsOutputType,
+  ListStudentsOutputType,
+  ManageAdminOutputType,
+  PendingReportOutputType,
+  PreviewBillOutputType,
+  RecordPaymentOutputType,
+  SaveClassFeeOutputType,
+  SaveExternalFeeOutputType,
+  SaveStudentOutputType,
+  StudentItem,
+  VerifyPaymentOutputType,
+} from '../lib/api-types';
 
-import cancelBillEp from '../api/cancelBill';
-import collectionReportEp from '../api/collectionReport';
-import deleteStudentEp from '../api/deleteStudent';
-import feeDashboardEp from '../api/feeDashboard';
-import generateBillEp from '../api/generateBill';
-import generateClassBillsEp from '../api/generateClassBills';
-import getBillEp from '../api/getBill';
-import getFeeSettingsEp from '../api/getFeeSettings';
-import getLedgerEp from '../api/getLedger';
-import getMeEp from '../api/getMe';
-import getOptionsEp from '../api/getOptions';
-import listBillsEp from '../api/listBills';
-import listExternalFeesEp from '../api/listExternalFees';
-import listPaymentsEp from '../api/listPayments';
-import listStudentsEp from '../api/listStudents';
-import manageAdminEp from '../api/manageAdmin';
-import pendingReportEp from '../api/pendingReport';
-import previewBillEp from '../api/previewBill';
-import recordPaymentEp from '../api/recordPayment';
-import saveClassFeeEp from '../api/saveClassFee';
-import saveExternalFeeEp from '../api/saveExternalFee';
-import saveStudentEp from '../api/saveStudent';
-import verifyPaymentEp from '../api/verifyPayment';
-
-function wrap<TInput extends z.ZodTypeAny, TOutput extends z.ZodTypeAny>(
-  ep: EndpointDefinition<TInput, TOutput>
-) {
-  return async (input: z.infer<TInput>): Promise<z.infer<TOutput>> => {
-    const user = getCurrentUser();
-    if (!user) {
-      throw new ZiteError({
-        code: 'UNAUTHORIZED',
-        message: 'Login required',
-        userFacingMessage: 'Please sign in.',
-      });
-    }
-    const parsedInput = ep.inputSchema.parse(input ?? {});
-    const result = await ep.execute({ input: parsedInput, context: { user } });
-    return result;
-  };
+async function rpc<T>(name: string, input?: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`/api/rpc/${encodeURIComponent(name)}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input ?? {}),
+  });
+  let payload: any = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
+  }
+  if (!res.ok) {
+    throw new ZiteError({
+      code: payload?.error || `HTTP_${res.status}`,
+      message: payload?.userFacingMessage || `Request failed (${res.status})`,
+      userFacingMessage: payload?.userFacingMessage || 'Something went wrong. Please try again.',
+    });
+  }
+  return payload as T;
 }
 
-export const cancelBill = wrap(cancelBillEp);
-export const collectionReport = wrap(collectionReportEp);
-export const deleteStudent = wrap(deleteStudentEp);
-export const feeDashboard = wrap(feeDashboardEp);
-export const generateBill = wrap(generateBillEp);
-export const generateClassBills = wrap(generateClassBillsEp);
-export const getBill = wrap(getBillEp);
-export const getFeeSettings = wrap(getFeeSettingsEp);
-export const getLedger = wrap(getLedgerEp);
-export const getMe = wrap(getMeEp);
-export const getOptions = wrap(getOptionsEp);
-export const listBills = wrap(listBillsEp);
-export const listExternalFees = wrap(listExternalFeesEp);
-export const listPayments = wrap(listPaymentsEp);
-export const listStudents = wrap(listStudentsEp);
-export const manageAdmin = wrap(manageAdminEp);
-export const pendingReport = wrap(pendingReportEp);
-export const previewBill = wrap(previewBillEp);
-export const recordPayment = wrap(recordPaymentEp);
-export const saveClassFee = wrap(saveClassFeeEp);
-export const saveExternalFee = wrap(saveExternalFeeEp);
-export const saveStudent = wrap(saveStudentEp);
-export const verifyPayment = wrap(verifyPaymentEp);
+export const cancelBill = (input: { billId: string; reason: string; token?: string }) =>
+  rpc<CancelBillOutputType>('cancelBill', input);
 
-export type CancelBillOutputType = z.infer<typeof cancelBillEp.outputSchema>;
-export type CollectionReportOutputType = z.infer<typeof collectionReportEp.outputSchema>;
-export type DeleteStudentOutputType = z.infer<typeof deleteStudentEp.outputSchema>;
-export type FeeDashboardOutputType = z.infer<typeof feeDashboardEp.outputSchema>;
-export type GenerateBillOutputType = z.infer<typeof generateBillEp.outputSchema>;
-export type GenerateClassBillsOutputType = z.infer<typeof generateClassBillsEp.outputSchema>;
-export type GetBillOutputType = z.infer<typeof getBillEp.outputSchema>;
-export type GetFeeSettingsOutputType = z.infer<typeof getFeeSettingsEp.outputSchema>;
-export type GetLedgerOutputType = z.infer<typeof getLedgerEp.outputSchema>;
-export type GetMeOutputType = z.infer<typeof getMeEp.outputSchema>;
-export type GetOptionsOutputType = z.infer<typeof getOptionsEp.outputSchema>;
-export type ListBillsOutputType = z.infer<typeof listBillsEp.outputSchema>;
-export type ListExternalFeesOutputType = z.infer<typeof listExternalFeesEp.outputSchema>;
-export type ListPaymentsOutputType = z.infer<typeof listPaymentsEp.outputSchema>;
-export type ListStudentsOutputType = z.infer<typeof listStudentsEp.outputSchema>;
-export type ManageAdminOutputType = z.infer<typeof manageAdminEp.outputSchema>;
-export type PendingReportOutputType = z.infer<typeof pendingReportEp.outputSchema>;
-export type PreviewBillOutputType = z.infer<typeof previewBillEp.outputSchema>;
-export type RecordPaymentOutputType = z.infer<typeof recordPaymentEp.outputSchema>;
-export type SaveClassFeeOutputType = z.infer<typeof saveClassFeeEp.outputSchema>;
-export type SaveExternalFeeOutputType = z.infer<typeof saveExternalFeeEp.outputSchema>;
-export type SaveStudentOutputType = z.infer<typeof saveStudentEp.outputSchema>;
-export type VerifyPaymentOutputType = z.infer<typeof verifyPaymentEp.outputSchema>;
+export const collectionReport = (input: {
+  session?: string;
+  month?: string;
+  from?: string;
+  to?: string;
+  className?: string;
+  method?: string;
+  token?: string;
+}) => rpc<CollectionReportOutputType>('collectionReport', input);
+
+export const deleteStudent = (input: { id: string; token?: string }) =>
+  rpc<DeleteStudentOutputType>('deleteStudent', input);
+
+export const feeDashboard = (input: { session?: string; token?: string }) =>
+  rpc<FeeDashboardOutputType>('feeDashboard', input);
+
+export const generateBill = (input: {
+  studentId: string;
+  session: string;
+  months: string[];
+  billDate?: string;
+  notes?: string;
+  token?: string;
+}) => rpc<GenerateBillOutputType>('generateBill', input);
+
+export const generateClassBills = (input: {
+  className: string;
+  session: string;
+  months: string[];
+  billDate?: string;
+  token?: string;
+}) => rpc<GenerateClassBillsOutputType>('generateClassBills', input);
+
+export const getBill = (input: { billId: string; token?: string }) =>
+  rpc<GetBillOutputType>('getBill', input);
+
+export const getFeeSettings = (input: { token?: string }) =>
+  rpc<GetFeeSettingsOutputType>('getFeeSettings', input);
+
+export const getLedger = (input: { studentId: string; session?: string; token?: string }) =>
+  rpc<GetLedgerOutputType>('getLedger', input);
+
+export const getMe = (input: Record<string, unknown> = {}) =>
+  rpc<GetMeOutputType>('getMe', input);
+
+export const getOptions = (input: { token?: string } = {}) =>
+  rpc<GetOptionsOutputType>('getOptions', input);
+
+export const listBills = (input: {
+  session?: string;
+  className?: string;
+  month?: string;
+  search?: string;
+  status?: string;
+  studentId?: string;
+  token?: string;
+}) => rpc<ListBillsOutputType>('listBills', input);
+
+export const listExternalFees = (input: { id?: string; studentId?: string; search?: string }) =>
+  rpc<ListExternalFeesOutputType>('listExternalFees', input);
+
+export const listPayments = (input: {
+  session?: string;
+  className?: string;
+  method?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+  search?: string;
+  paymentId?: string;
+  token?: string;
+}) => rpc<ListPaymentsOutputType>('listPayments', input);
+
+export const listStudents = (input: {
+  search?: string;
+  className?: string;
+  session?: string;
+  status?: string;
+  token?: string;
+}) => rpc<ListStudentsOutputType>('listStudents', input);
+
+export const manageAdmin = (input: {
+  email?: string;
+  name?: string;
+  password?: string;
+  role?: 'Administrator' | 'Staff';
+  updateId?: string;
+  removeId?: string;
+  token?: string;
+}) => rpc<ManageAdminOutputType>('manageAdmin', input);
+
+export const pendingReport = (input: {
+  session?: string;
+  className?: string;
+  month?: string;
+  search?: string;
+  token?: string;
+}) => rpc<PendingReportOutputType>('pendingReport', input);
+
+export const previewBill = (input: {
+  studentId: string;
+  session: string;
+  months: string[];
+  token?: string;
+}) => rpc<PreviewBillOutputType>('previewBill', input);
+
+export const recordPayment = (input: {
+  billId: string;
+  amount: number;
+  paymentDate?: string;
+  paymentMethod: 'Cash' | 'UPI' | 'Bank Transfer';
+  transactionReference?: string;
+  notes?: string;
+  verified?: boolean;
+  token?: string;
+}) => rpc<RecordPaymentOutputType>('recordPayment', input);
+
+export const saveClassFee = (input: {
+  id?: string;
+  className: string;
+  session: string;
+  monthlyFee: number;
+  remove?: boolean;
+  token?: string;
+}) => rpc<SaveClassFeeOutputType>('saveClassFee', input);
+
+export const saveExternalFee = (input: {
+  id?: string;
+  cancel?: boolean;
+  studentId?: string;
+  billDate?: string;
+  items?: { name: string; amount: number }[];
+  amountPaid?: number;
+  paymentMethod?: 'Cash' | 'UPI' | 'Bank Transfer';
+  notes?: string;
+}) => rpc<SaveExternalFeeOutputType>('saveExternalFee', input);
+
+export const saveStudent = (input: Omit<StudentItem, 'id'> & { id?: string; token?: string }) =>
+  rpc<SaveStudentOutputType>('saveStudent', input);
+
+export const verifyPayment = (input: {
+  paymentId: string;
+  action: 'Confirm' | 'Reject' | 'Cancel';
+  reason?: string;
+  token?: string;
+}) => rpc<VerifyPaymentOutputType>('verifyPayment', input);
+
+// ---------- Cloud Status, Turso Seed & ImageKit Media Helpers ----------
+export interface ConfigStatus {
+  tursoConfigured: boolean;
+  imagekitConfigured: boolean;
+  adminPasswordConfigured: boolean;
+  primaryAdminEmail: string;
+}
+
+export async function getConfigStatus(): Promise<ConfigStatus> {
+  const res = await fetch('/api/config/status', { credentials: 'include' });
+  if (!res.ok) throw new Error('Unable to load server status');
+  return res.json();
+}
+
+export async function getTursoStatus(): Promise<{ configured: boolean; counts: Record<string, number> | null }> {
+  const res = await fetch('/api/admin/turso-status', { credentials: 'include' });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new ZiteError({
+      code: data?.error || `HTTP_${res.status}`,
+      message: data?.userFacingMessage || 'Unable to check Turso status',
+      userFacingMessage: data?.userFacingMessage || 'Unable to check Turso status',
+    });
+  }
+  return data;
+}
+
+export async function seedTursoData(): Promise<{ inserted: Record<string, number>; counts: Record<string, number> }> {
+  const res = await fetch('/api/admin/seed-turso', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new ZiteError({
+      code: data?.error || `HTTP_${res.status}`,
+      message: data?.userFacingMessage || 'Data sync failed',
+      userFacingMessage: data?.userFacingMessage || 'Data sync failed',
+    });
+  }
+  return data;
+}
+
+export async function uploadImageMedia(input: {
+  target: 'logo' | 'student';
+  studentId?: string;
+  fileName: string;
+  dataUrl: string;
+}): Promise<{ url: string }> {
+  const res = await fetch('/api/media/upload', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new ZiteError({
+      code: data?.error || `HTTP_${res.status}`,
+      message: data?.userFacingMessage || 'Image upload failed',
+      userFacingMessage: data?.userFacingMessage || 'Image upload failed',
+    });
+  }
+  return data;
+}
+
+export async function deleteStudentPhoto(studentId: string): Promise<void> {
+  const res = await fetch(`/api/media/student-photo/${encodeURIComponent(studentId)}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ZiteError({
+      code: data?.error || `HTTP_${res.status}`,
+      message: data?.userFacingMessage || 'Could not remove photo',
+      userFacingMessage: data?.userFacingMessage || 'Could not remove photo',
+    });
+  }
+}
+
+export async function readFileAsDataUrl(file: File): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Only JPEG, PNG, or WEBP images are allowed.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('Image must be smaller than 5 MB.');
+  }
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export type {
+  CancelBillOutputType,
+  CollectionReportOutputType,
+  DeleteStudentOutputType,
+  FeeDashboardOutputType,
+  GenerateBillOutputType,
+  GenerateClassBillsOutputType,
+  GetBillOutputType,
+  GetFeeSettingsOutputType,
+  GetLedgerOutputType,
+  GetMeOutputType,
+  GetOptionsOutputType,
+  ListBillsOutputType,
+  ListExternalFeesOutputType,
+  ListPaymentsOutputType,
+  ListStudentsOutputType,
+  ManageAdminOutputType,
+  PendingReportOutputType,
+  PreviewBillOutputType,
+  RecordPaymentOutputType,
+  SaveClassFeeOutputType,
+  SaveExternalFeeOutputType,
+  SaveStudentOutputType,
+  VerifyPaymentOutputType,
+} from '../lib/api-types';

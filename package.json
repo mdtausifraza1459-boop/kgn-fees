@@ -9,7 +9,14 @@
   "scripts": {
     "dev": "npm run dev --workspace=apps/kgn-academy",
     "build": "npm run build --workspace=apps/kgn-academy",
+    "start": "npm run start --workspace=apps/kgn-academy",
     "preview": "npm run preview --workspace=apps/kgn-academy",
     "lint": "npm run lint --workspace=apps/kgn-academy"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@types/cookie-parser": "^1.4.10",
+    "cookie-parser": "^1.4.7",
+    "tsx": "^4.23.16"
   }
 }

@@ -84,7 +84,7 @@
 
 @layer base {
   * { @apply border-border; }
-  html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
   body { @apply bg-background text-foreground font-sans antialiased; }
   .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 }
@@ -115,7 +115,7 @@
   .print-only { display: block !important; }
   .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
   .print-main { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
-  table { page-break-inside: auto; font-size: 11px; }
+  table { page-break-inside: auto; font-size: 11px; min-width: 0 !important; }
   tr { page-break-inside: avoid; }
   thead { display: table-header-group; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

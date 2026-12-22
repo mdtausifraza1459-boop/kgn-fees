@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FilePlus2, BookOpenText, Receipt, Wallet, History, BarChart3, AlertCircle, Settings, Users, LogOut, ShoppingBag, Layers, Menu, X,
 } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
-import { LOGO } from '../lib/ui';
+import { useBranding } from '../lib/branding';
 
 const NAV = [
   { group: 'Admissions', items: [{ to: '/admissions', label: 'Students & Admissions', icon: Users }] },
@@ -36,11 +36,12 @@ const MOBILE_TABS = [
 
 function Nav({ onNav, onClose }: { onNav: () => void; onClose?: () => void }) {
   const { user } = useAuth();
+  const { logoUrl } = useBranding();
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center justify-between gap-2 border-b border-sidebar-border px-4 py-4">
         <div className="flex items-center gap-3 min-w-0">
-          <img src={LOGO} alt="KGN" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 sm:h-11 sm:w-11" />
+          <img src={logoUrl} alt="KGN" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5 sm:h-11 sm:w-11" />
           <div className="min-w-0">
             <div className="truncate text-sm font-extrabold tracking-wide text-white">KGN ACADEMY</div>
             <div className="text-[11px] text-sidebar-foreground/70">Admin Dashboard</div>
@@ -78,6 +79,7 @@ function Nav({ onNav, onClose }: { onNav: () => void; onClose?: () => void }) {
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
+  const { logoUrl } = useBranding();
   const loc = useLocation();
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export default function AdminLayout() {
           <button type="button" onClick={() => setOpen(!open)} aria-label="Menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-secondary">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <img src={LOGO} alt="" className="h-8 w-8 shrink-0 rounded-full object-contain" />
+          <img src={logoUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-contain" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-extrabold tracking-wide text-primary">KGN Academy</div>
             <div className="truncate text-[10px] text-muted-foreground">Fee Admin Portal</div>

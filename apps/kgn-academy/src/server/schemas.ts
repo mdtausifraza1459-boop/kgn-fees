@@ -26,6 +26,7 @@ export const studentSchema = z.object({
   id: z.string(), studentName: z.string(), admissionNumber: z.string(), className: z.string(), academicSession: z.string(),
   fatherName: z.string(), motherName: z.string(), phone: z.string(), address: z.string(), dateOfBirth: z.string(),
   admissionDate: z.string(), monthlyFee: z.number(), openingBalance: z.number(), status: z.string(),
+  photoUrl: z.string().optional(),
 });
 
 export const lineSchema = z.object({ month: z.string(), fee: z.number(), alreadyBilled: z.boolean(), billNumber: z.string() });

@@ -3,6 +3,9 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 export interface AuthUser {
   id: string;
   email: string;
+  name?: string;
+  role?: string;
+  isSuperAdmin?: boolean;
 }
 
 interface AuthState {
@@ -10,38 +13,14 @@ interface AuthState {
   isLoading: boolean;
 }
 
-const STORAGE_KEY = 'kgn_academy_auth_user';
-const DEFAULT_ADMIN: AuthUser = {
-  id: 'admin-local-1',
-  email: 'mdtausifraza1459@gmail.com',
-};
-
 type Listener = (user: AuthUser | null) => void;
 const listeners = new Set<Listener>();
 
-let memoryUser: AuthUser | null = (() => {
-  try {
-    const raw = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
-    if (raw) {
-      const parsed = JSON.parse(raw) as AuthUser;
-      if (parsed?.email) return parsed;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return null;
-})();
+let memoryUser: AuthUser | null = null;
+let loadedOnce = false;
 
-function setSessionUser(next: AuthUser | null) {
+function notify(next: AuthUser | null) {
   memoryUser = next;
-  try {
-    if (typeof window !== 'undefined') {
-      if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      else window.localStorage.removeItem(STORAGE_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
   listeners.forEach((fn) => fn(next));
 }
 
@@ -49,29 +28,88 @@ export function getCurrentUser(): AuthUser | undefined {
   return memoryUser ?? undefined;
 }
 
-export function loginWithRedirect(): void {
-  // Local stub: sign in directly as the default authorised administrator.
-  setSessionUser(DEFAULT_ADMIN);
+export async function refreshAuth(): Promise<AuthUser | null> {
+  try {
+    const res = await fetch('/api/auth/me', {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+      notify(null);
+      return null;
+    }
+    const data = (await res.json()) as { user?: AuthUser | null };
+    const next = data?.user?.email ? data.user : null;
+    notify(next);
+    return next;
+  } catch {
+    notify(null);
+    return null;
+  }
 }
 
-export function logout(): void {
-  setSessionUser(null);
+export interface LoginResult {
+  ok: boolean;
+  error?: string;
 }
 
-const AuthContext = createContext<AuthState>({ user: null, isLoading: false });
+export async function loginWithPassword(email: string, password: string): Promise<LoginResult> {
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email: email.trim(), password }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { user?: AuthUser; userFacingMessage?: string };
+    if (!res.ok || !data?.user?.email) {
+      return {
+        ok: false,
+        error: data?.userFacingMessage || 'Invalid email or password.',
+      };
+    }
+    notify(data.user);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Please try again.' };
+  }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch {
+    // still clear local state
+  }
+  notify(null);
+}
+
+const AuthContext = createContext<AuthState>({ user: null, isLoading: true });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(memoryUser);
+  const [isLoading, setIsLoading] = useState(!loadedOnce);
 
   useEffect(() => {
     const handler: Listener = (next) => setUser(next);
     listeners.add(handler);
+    if (!loadedOnce) {
+      loadedOnce = true;
+      refreshAuth().finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+    }
     return () => {
       listeners.delete(handler);
     };
   }, []);
 
-  return <AuthContext.Provider value={{ user, isLoading: false }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, isLoading }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {

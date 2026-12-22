@@ -10,8 +10,9 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@project/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@project/components/ui/alert-dialog';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Camera, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { uploadImageMedia, deleteStudentPhoto, readFileAsDataUrl } from '../shims/zite-api';
 import { PageHeader, inr, errMsg, Empty, PrintButtons } from '../lib/ui';
 import { FilterSelect, useOptions } from '../lib/options';
 
@@ -21,7 +22,7 @@ const fallbackSession = () => {
   const y = d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
   return `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
 };
-const blank = (session: string): S => ({ id: '', studentName: '', admissionNumber: '', className: '', academicSession: session || fallbackSession(), fatherName: '', motherName: '', phone: '', address: '', dateOfBirth: '', admissionDate: '', monthlyFee: 0, openingBalance: 0, status: 'Active' });
+const blank = (session: string): S => ({ id: '', studentName: '', admissionNumber: '', className: '', academicSession: session || fallbackSession(), fatherName: '', motherName: '', phone: '', address: '', dateOfBirth: '', admissionDate: '', monthlyFee: 0, openingBalance: 0, status: 'Active', photoUrl: '' });
 
 const STD_CLASSES = ['Nursery', 'LKG', 'UKG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
@@ -51,6 +52,7 @@ function ClassPicker({ value, onChange }: { value: string; onChange: (v: string)
 function StudentForm({ init, onSaved }: { init: S; onSaved: () => void }) {
   const [s, setS] = useState(init);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const f = (k: keyof S, type = 'text') => (
     <Input type={type} value={String(s[k] ?? '')} onChange={(e) => setS({ ...s, [k]: type === 'number' ? Number(e.target.value) : e.target.value })} />
   );
@@ -60,8 +62,65 @@ function StudentForm({ init, onSaved }: { init: S; onSaved: () => void }) {
     try { await saveStudent({ ...s, id: s.id || undefined }); toast.success('Student saved'); onSaved(); }
     catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !s.id) return;
+    setUploading(true);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const res = await uploadImageMedia({ target: 'student', studentId: s.id, fileName: file.name, dataUrl });
+      setS((prev) => ({ ...prev, photoUrl: res.url }));
+      toast.success('Student photo uploaded to ImageKit.');
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setUploading(false);
+    }
+  };
+  const handleRemovePhoto = async () => {
+    if (!s.id || !s.photoUrl) return;
+    setUploading(true);
+    try {
+      await deleteStudentPhoto(s.id);
+      setS((prev) => ({ ...prev, photoUrl: '' }));
+      toast.success('Photo removed.');
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setUploading(false);
+    }
+  };
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/30 p-3 sm:col-span-2">
+        {s.photoUrl ? (
+          <img src={s.photoUrl} alt={s.studentName || 'Student'} className="h-14 w-14 rounded-lg border object-cover" />
+        ) : (
+          <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed bg-card text-muted-foreground">
+            <Camera className="h-5 w-5" />
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold text-primary">Student Photo (ImageKit)</div>
+          {s.id ? (
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Label htmlFor={`photo-${s.id}`} className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-secondary">
+                {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+                {uploading ? 'Uploading…' : s.photoUrl ? 'Change photo' : 'Upload photo'}
+              </Label>
+              <Input id={`photo-${s.id}`} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploading} onChange={handlePhotoChange} />
+              {s.photoUrl && (
+                <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-destructive" disabled={uploading} onClick={handleRemovePhoto}>
+                  <X className="mr-1 h-3.5 w-3.5" />Remove
+                </Button>
+              )}
+            </div>
+          ) : (
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Save the student first, then reopen Edit to upload a photo.</p>
+          )}
+        </div>
+      </div>
       <div><Label>Student name *</Label>{f('studentName')}</div>
       <div><Label>Admission number</Label>{f('admissionNumber')}</div>
       <div><Label>Class *</Label><ClassPicker value={s.className} onChange={(v) => setS({ ...s, className: v })} /></div>
@@ -110,7 +169,12 @@ export default function Admissions() {
             <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Adm. no.</TableHead><TableHead>Class</TableHead><TableHead>Session</TableHead><TableHead>Father</TableHead><TableHead>Phone</TableHead><TableHead className="text-right">Monthly fee</TableHead><TableHead>Status</TableHead><TableHead className="no-print" /></TableRow></TableHeader>
             <TableBody>{rows.map((s) => (
               <TableRow key={s.id}>
-                <TableCell className="font-medium"><Link className="hover:underline" to={`/ledger/${s.id}`}>{s.studentName}</Link></TableCell>
+                <TableCell className="font-medium">
+                  <Link className="inline-flex items-center gap-2 hover:underline" to={`/ledger/${s.id}`}>
+                    {s.photoUrl && <img src={s.photoUrl} alt="" className="h-7 w-7 shrink-0 rounded-full border object-cover" />}
+                    <span>{s.studentName}</span>
+                  </Link>
+                </TableCell>
                 <TableCell>{s.admissionNumber}</TableCell><TableCell>{s.className}</TableCell><TableCell>{s.academicSession}</TableCell>
                 <TableCell>{s.fatherName}</TableCell><TableCell>{s.phone}</TableCell>
                 <TableCell className="text-right">{s.monthlyFee ? inr(s.monthlyFee) : <span className="text-xs text-muted-foreground">Class fee</span>}</TableCell>

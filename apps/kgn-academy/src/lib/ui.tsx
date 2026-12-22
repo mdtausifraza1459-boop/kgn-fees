@@ -3,9 +3,9 @@ import { Badge } from '@project/components/ui/badge';
 import { Button } from '@project/components/ui/button';
 import { Printer, Download } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
+import { DEFAULT_LOGO, useBranding } from './branding';
 
-export const LOGO =
-  'https://images.fillout.com/orgid-902922/flowpublicid-default/widgetid-default/2A2ihL59c3hkWLkP5MSRbZ/pasted-image-1792750647040-2c6l96cy.jpg';
+export const LOGO = DEFAULT_LOGO;
 
 export const SCHOOL = {
   name: 'KGN ACADEMY',
@@ -62,11 +62,12 @@ export function Stat({ label, value, tone }: { label: string; value: string | nu
 }
 
 export function Letterhead({ title }: { title: string }) {
+  const { logoUrl } = useBranding();
   return (
     <div className="mb-4 border-b-2 border-primary pb-3">
       <div className="letterhead-row flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-          <img src={LOGO} alt="KGN Academy" className="h-14 w-14 shrink-0 object-contain sm:h-20 sm:w-20" />
+          <img src={logoUrl} alt="KGN Academy" className="h-14 w-14 shrink-0 object-contain sm:h-20 sm:w-20" />
           <div className="min-w-0 flex-1">
             <div className="text-lg font-extrabold tracking-wide text-primary sm:text-2xl">{SCHOOL.name}</div>
             <div className="text-xs italic text-accent">{SCHOOL.tagline}</div>
