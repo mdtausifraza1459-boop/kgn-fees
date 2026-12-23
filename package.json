@@ -7,11 +7,11 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=apps/kgn-academy",
-    "build": "npm run build --workspace=apps/kgn-academy",
-    "start": "npm run start --workspace=apps/kgn-academy",
-    "preview": "npm run preview --workspace=apps/kgn-academy",
-    "lint": "npm run lint --workspace=apps/kgn-academy"
+    "dev": "tsx apps/kgn-academy/server.ts",
+    "build": "npm --prefix apps/kgn-academy run build",
+    "start": "NODE_ENV=production tsx apps/kgn-academy/server.ts",
+    "preview": "npm --prefix apps/kgn-academy run preview",
+    "lint": "npm --prefix apps/kgn-academy run lint"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
