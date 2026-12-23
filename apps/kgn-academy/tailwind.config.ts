@@ -1,12 +1,17 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Config } from 'tailwindcss';
 import defaultTheme from 'tailwindcss/defaultTheme';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const tailwindConfig: Config = {
   darkMode: ['class'],
   content: [
-    'src/**/*.{ts,tsx,css}',
-    '../../packages/ui/**/*.{ts,tsx}',
-    '../../packages/components/**/*.{ts,tsx}',
+    path.join(__dirname, 'index.html'),
+    path.join(__dirname, 'src/**/*.{ts,tsx,css}'),
+    path.join(__dirname, '../../packages/ui/**/*.{ts,tsx}'),
+    path.join(__dirname, '../../packages/components/**/*.{ts,tsx}'),
   ],
   theme: {
     extend: {

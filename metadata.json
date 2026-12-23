@@ -1,5 +1,8 @@
 {
   "name": "KGN Academy — Fee Portal",
   "description": "Administrator portal for KGN Academy to manage student admissions, fee billing, payments, receipts, and reports.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
