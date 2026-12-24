@@ -409,15 +409,18 @@ app.post('/api/admin/seed-turso', requireTrustedOrigin, async (req, res) => {
 // ---------- Frontend Serving (Vite in dev, dist/ in prod) ----------
 async function startServer() {
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
+    const vitePkg = 'vite';
+    const { createServer: createViteServer } = await import(vitePkg);
     const vite = await createViteServer({
-      root: __dirname,
+      root: fs.existsSync(path.resolve(__dirname, 'index.html')) ? __dirname : path.resolve(__dirname, '..'),
       server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = fs.existsSync(path.resolve(__dirname, 'dist'))
+      ? path.resolve(__dirname, 'dist')
+      : path.resolve(__dirname, '../dist');
     app.use(express.static(distDir, { index: false }));
     app.get(/.*/, (_req, res) => {
       const indexFile = path.join(distDir, 'index.html');
@@ -450,5 +453,5 @@ if (!process.env.VERCEL) {
   });
 }
 
-export { app };
+export { app, autoSeedTursoOnce };
 export default app;

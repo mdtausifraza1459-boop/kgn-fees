@@ -1,6 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import app from '../apps/kgn-academy/server.ts';
-import { autoSeedTursoOnce } from '../apps/kgn-academy/server/tursoDb.ts';
+import app, { autoSeedTursoOnce } from '../apps/kgn-academy/server-dist/app.mjs';
 
 let seedPromise: Promise<unknown> | null = null;
 

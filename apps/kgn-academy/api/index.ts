@@ -1,6 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import app from '../server.ts';
-import { autoSeedTursoOnce } from '../server/tursoDb.ts';
+import app, { autoSeedTursoOnce } from '../server-dist/app.mjs';
 
 let seedPromise: Promise<unknown> | null = null;
 

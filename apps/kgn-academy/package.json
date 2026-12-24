@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "vite build && npm run build:server",
+    "build:server": "node scripts/build-server.mjs",
     "start": "tsx server.ts",
     "preview": "NODE_ENV=production tsx server.ts",
     "lint": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.server.json"
